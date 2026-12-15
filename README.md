@@ -29,10 +29,10 @@ In this folder, run:
 .\Apply-Terminal-Glass-Effect.ps1
 ```
 
-[`Apply-Terminal-Glass-Effect.ps1`](Apply-Terminal-Glass-Effect.ps1) finds Windows Terminal's `settings.json`, backs it up next to the original, and merges in the values from [`terminal settings.json`](terminal%20settings.json). Your profiles and key bindings are kept. It also turns on Windows transparency effects if they're off. Admin rights are not needed, and running it again is safe: if everything is already set, it changes nothing.
+[`Apply-Terminal-Glass-Effect.ps1`](Apply-Terminal-Glass-Effect.ps1) finds Windows Terminal's `settings.json`, backs it up next to the original, and merges in the values from [`terminal-settings.json`](terminal-settings.json). Your profiles and key bindings are kept. It also turns on Windows transparency effects if they're off. Admin rights are not needed, and running it again is safe: if everything is already set, it changes nothing.
 
 - **Preview the changes first:** add `-WhatIf`.
-- **Try a different look:** change the values in `terminal settings.json` and run the script again.
+- **Try a different look:** change the values in `terminal-settings.json` and run the script again.
 - **Undo:** copy the `settings.json.<date>.glass-backup` file back over `settings.json`. The script prints its full path.
 
 Comments in `settings.json` are not kept, except in the backup. The script is tested in Windows PowerShell 5.1.
@@ -43,7 +43,7 @@ Comments in `settings.json` are not kept, except in the backup. The script is te
 2. In Windows Terminal, press `Ctrl+Shift+,` to open `settings.json`. Its location is:
    `%LOCALAPPDATA%\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json`
 3. Make a copy of that file as a backup.
-4. Add the settings from [`terminal settings.json`](terminal%20settings.json) to it and save.
+4. Add the settings from [`terminal-settings.json`](terminal-settings.json) to it and save.
 
 **Merge the settings into your existing file. Don't replace the file**, or you'll lose your own profiles and key bindings.
 
