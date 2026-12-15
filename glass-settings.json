@@ -1,0 +1,10 @@
+{
+    "useAcrylicInTabRow": true,
+    "profiles": {
+        "defaults": {
+            "background": "#0F2A1C",
+            "opacity": 75,
+            "useAcrylic": true
+        }
+    }
+}
