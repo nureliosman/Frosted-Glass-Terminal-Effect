@@ -71,3 +71,13 @@ Comments in `settings.json` are not kept, except in the backup. The script is te
 
 - **Adjust it:** in Terminal, go to Settings > Defaults > Appearance, then change **Background opacity** and **Enable acrylic material**.
 - **Turn it off:** set `useAcrylic` to `false`, `opacity` to `100` and `useAcrylicInTabRow` to `false`. Remove `background` to go back to the color scheme's own background.
+
+## Disclaimer
+
+- This project is provided "as is", without warranty of any kind. Use it at your own risk.
+- The script changes your Windows Terminal `settings.json` and can turn on the Windows transparency setting for your user account. It backs up `settings.json` before changing it, but you are responsible for checking the changes and keeping your own backups. Use `-WhatIf` to preview them.
+- This is an independent project. It is not affiliated with, endorsed by or sponsored by Microsoft. Windows, Windows Terminal and PowerShell are trademarks of the Microsoft group of companies.
+
+## License
+
+Released under the [MIT License](LICENSE).
