@@ -1,4 +1,4 @@
-# Terminal Glass Effect
+# Windows Terminal Glass Effect
 
 A frosted-glass look for Windows Terminal on Windows 11, using only built-in settings. No third-party tools are needed.
 
