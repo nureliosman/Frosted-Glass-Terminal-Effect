@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-    Applies the settings in glass-settings.json to Windows Terminal.
+    Applies the settings in terminal settings.json to Windows Terminal.
 
 .DESCRIPTION
-    Merges glass-settings.json into Windows Terminal's settings.json. Profiles, key
+    Merges terminal settings.json into Windows Terminal's settings.json. Profiles, key
     bindings and all other settings are kept. The original file is backed up next to
     itself first. If everything is already set, nothing is written.
 
@@ -16,7 +16,7 @@
     Windows Terminal (stable and Preview), or the unpackaged version if neither exists.
 
 .PARAMETER GlassPath
-    The settings to apply. Default: glass-settings.json next to this script.
+    The settings to apply. Default: terminal settings.json next to this script.
 
 .EXAMPLE
     .\Apply-TerminalGlass.ps1
@@ -83,7 +83,7 @@ function Merge-Json($Target, $Source, [string]$Prefix = '') {
 
 # --- Find the files -----------------------------------------------------------
 
-if (-not $GlassPath) { $GlassPath = Join-Path $PSScriptRoot 'glass-settings.json' }
+if (-not $GlassPath) { $GlassPath = Join-Path $PSScriptRoot 'terminal settings.json' }
 if (-not (Test-Path -LiteralPath $GlassPath)) { throw "Glass settings not found: $GlassPath" }
 $GlassPath = (Resolve-Path -LiteralPath $GlassPath).ProviderPath
 $glass = Read-JsonFile $GlassPath
