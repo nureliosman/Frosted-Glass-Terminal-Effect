@@ -31,9 +31,9 @@ In this folder, run:
 
 [`Apply-Terminal-Glass-Effect.ps1`](Apply-Terminal-Glass-Effect.ps1) finds Windows Terminal's `settings.json`, backs it up next to the original, and merges in the values from [`terminal-settings.json`](terminal-settings.json). Your profiles and key bindings are kept. It also turns on Windows transparency effects if they're off. Admin rights are not needed, and running it again is safe: if everything is already set, it changes nothing.
 
-- **Preview the changes first:** add `-WhatIf`.
+- **Preview the changes first:** add `-WhatIf`. It also works with `-Undo`.
 - **Try a different look:** change the values in `terminal-settings.json` and run the script again.
-- **Undo:** copy the `settings.json.<date>.glass-backup` file back over `settings.json`. The script prints its full path.
+- **Remove the effect:** add `-Undo`. See [Back to Terminal's defaults](#back-to-terminals-defaults).
 
 Comments in `settings.json` are not kept, except in the backup. The script is tested in Windows PowerShell 5.1.
 
@@ -70,7 +70,20 @@ Comments in `settings.json` are not kept, except in the backup. The script is te
 ## How to change it or turn it off
 
 - **Adjust it:** in Terminal, go to Settings > Defaults > Appearance, then change **Background opacity** and **Enable acrylic material**.
-- **Turn it off:** set `useAcrylic` to `false`, `opacity` to `100` and `useAcrylicInTabRow` to `false`. Remove `background` to go back to the color scheme's own background.
+- **Turn it off by hand:** set `useAcrylic` to `false`, `opacity` to `100` and `useAcrylicInTabRow` to `false`. Remove `background` to go back to the color scheme's own background.
+
+### Back to Terminal's defaults
+
+```powershell
+.\Apply-Terminal-Glass-Effect.ps1 -Undo
+```
+
+This backs up `settings.json`, then removes the four glass settings from it, so Terminal uses its own defaults again: a solid background in the color scheme's normal color. Everything else is kept:
+
+- Your profiles, key bindings and other settings stay as they are. If a single profile has its own opacity, acrylic or background setting, the script tells you and leaves it alone.
+- Windows transparency effects stay as they are, because other apps use them too. To turn them off, go to Settings > Personalization > Colors.
+
+`-Undo` goes back to Terminal's defaults, not to values you had before. If you had your own opacity or background color, copy the `settings.json.<date>.glass-backup` file from before you applied the effect back over `settings.json`. The script prints the full path each time it makes a backup.
 
 ## Disclaimer
 

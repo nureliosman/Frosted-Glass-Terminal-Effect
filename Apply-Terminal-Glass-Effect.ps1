@@ -1,32 +1,47 @@
 <#
 .SYNOPSIS
-    Applies the settings in terminal-settings.json to Windows Terminal.
+    Applies the glass effect to Windows Terminal, or removes it with -Undo.
 
 .DESCRIPTION
     Merges terminal-settings.json into Windows Terminal's settings.json. Profiles, key
     bindings and all other settings are kept. The original file is backed up next to
-    itself first. If everything is already set, nothing is written.
+    itself first. If there is nothing to change, nothing is written.
 
     Also turns on Windows "Transparency effects", which the frosted look needs.
 
+    With -Undo, the settings listed in terminal-settings.json are removed instead, so
+    Windows Terminal uses its own defaults for them.
+
     Tested in Windows PowerShell 5.1, which comes with Windows. Admin rights are not needed.
+
+.PARAMETER Undo
+    Removes the glass settings, so Windows Terminal goes back to its defaults for them.
+    They are removed whatever their current value is. To get back values you had before
+    using this script, restore a backup instead. Windows transparency effects are left
+    as they are, because other apps use them too.
 
 .PARAMETER SettingsPath
     The settings.json to change. By default the script finds it: the Store versions of
     Windows Terminal (stable and Preview), or the unpackaged version if neither exists.
 
 .PARAMETER GlassPath
-    The settings to apply. Default: terminal-settings.json next to this script.
+    The settings to apply or remove. Default: terminal-settings.json next to this script.
 
 .EXAMPLE
     .\Apply-Terminal-Glass-Effect.ps1
+    Applies the glass effect.
 
 .EXAMPLE
-    .\Apply-Terminal-Glass-Effect.ps1 -WhatIf
-    Shows what would change without changing anything.
+    .\Apply-Terminal-Glass-Effect.ps1 -Undo
+    Removes the glass effect.
+
+.EXAMPLE
+    .\Apply-Terminal-Glass-Effect.ps1 -Undo -WhatIf
+    Shows what would change without changing anything. -WhatIf also works without -Undo.
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(
+    [switch]$Undo,
     [string]$SettingsPath,
     [string]$GlassPath
 )
@@ -81,6 +96,27 @@ function Merge-Json($Target, $Source, [string]$Prefix = '') {
     }
 }
 
+# Removes every setting in $Source from $Target and returns a line for each removal.
+function Remove-JsonSetting($Target, $Source, [string]$Prefix = '') {
+    foreach ($item in $Source.PSObject.Properties) {
+        $name = $item.Name
+        $existing = $Target.PSObject.Properties[$name]
+        if (-not $existing) { continue }
+
+        if ($item.Value -is [System.Management.Automation.PSCustomObject]) {
+            if ($null -eq $existing.Value) { continue }
+            if ($existing.Value -isnot [System.Management.Automation.PSCustomObject]) {
+                throw "'$Prefix$name' has an unexpected format in settings.json, so the file was not changed."
+            }
+            Remove-JsonSetting $existing.Value $item.Value "$Prefix$name."
+        }
+        else {
+            "remove $Prefix$name  (was $($existing.Value))"
+            $Target.PSObject.Properties.Remove($name)
+        }
+    }
+}
+
 # --- Find the files -----------------------------------------------------------
 
 if (-not $GlassPath) { $GlassPath = Join-Path $PSScriptRoot 'terminal-settings.json' }
@@ -108,18 +144,30 @@ else {
 
 # --- Windows Terminal ---------------------------------------------------------
 
+if ($Undo) {
+    $action = 'Back up and remove glass settings'
+    $doneText = 'Glass effect removed.'
+    $noChangeText = 'No glass settings found. Nothing to change.'
+}
+else {
+    $action = 'Back up and apply glass settings'
+    $doneText = 'Glass effect applied.'
+    $noChangeText = 'Already set. Nothing to change.'
+}
+
 foreach ($file in $files) {
     Write-Host "Windows Terminal settings: $file"
     $settings = Read-JsonFile $file
-    $changes = @(Merge-Json $settings $glass)
+    if ($Undo) { $changes = @(Remove-JsonSetting $settings $glass) }
+    else { $changes = @(Merge-Json $settings $glass) }
 
     if ($changes.Count -eq 0) {
-        Write-Host '  Already set. Nothing to change.' -ForegroundColor Green
+        Write-Host "  $noChangeText" -ForegroundColor Green
     }
     else {
         $changes | ForEach-Object { Write-Host "  $_" }
 
-        if ($PSCmdlet.ShouldProcess($file, 'Back up and apply glass settings')) {
+        if ($PSCmdlet.ShouldProcess($file, $action)) {
             # -Depth matters: the default of 2 would destroy the profile list.
             $newText = $settings | ConvertTo-Json -Depth 32
             $null = $newText | ConvertFrom-Json
@@ -131,7 +179,7 @@ foreach ($file in $files) {
             $backup = "$file.$(Get-Date -Format 'yyyyMMdd-HHmmss-fff').glass-backup"
             Copy-Item -LiteralPath $file -Destination $backup
             [IO.File]::WriteAllText($file, $newText, (New-Object Text.UTF8Encoding $false))
-            Write-Host '  Applied.' -ForegroundColor Green
+            Write-Host "  $doneText" -ForegroundColor Green
             Write-Host "  Backup: $backup"
         }
     }
@@ -141,9 +189,12 @@ foreach ($file in $files) {
         foreach ($terminalProfile in $settings.profiles.list) {
             $own = @($glass.profiles.defaults.PSObject.Properties | Where-Object {
                 $p = $terminalProfile.PSObject.Properties[$_.Name]
-                $p -and $p.Value -ne $_.Value
+                $p -and ($Undo -or $p.Value -ne $_.Value)
             } | ForEach-Object { $_.Name })
-            if ($own) {
+            if ($own -and $Undo) {
+                Write-Warning "Profile '$($terminalProfile.name)' has its own $($own -join ', '). This script didn't set that, so it is kept."
+            }
+            elseif ($own) {
                 Write-Warning "Profile '$($terminalProfile.name)' has its own $($own -join ', '), so it will look different."
             }
         }
@@ -151,6 +202,11 @@ foreach ($file in $files) {
 }
 
 # --- Windows transparency effects ---------------------------------------------
+
+if ($Undo) {
+    Write-Host 'Windows transparency effects: left as they are, because other apps use them too.'
+    return
+}
 
 $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
 $current = Get-ItemProperty -Path $key -Name EnableTransparency -ErrorAction SilentlyContinue
