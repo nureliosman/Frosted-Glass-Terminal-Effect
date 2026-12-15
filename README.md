@@ -21,6 +21,24 @@ The first three are under `profiles.defaults`, so they apply to every Terminal p
 
 ## How to set it up
 
+### With the script
+
+In this folder, run:
+
+```powershell
+.\Apply-TerminalGlass.ps1
+```
+
+[`Apply-TerminalGlass.ps1`](Apply-TerminalGlass.ps1) finds Windows Terminal's `settings.json`, backs it up next to the original, and merges in the values from [`glass-settings.json`](glass-settings.json). Your profiles and key bindings are kept. It also turns on Windows transparency effects if they're off. Admin rights are not needed, and running it again is safe: if everything is already set, it changes nothing.
+
+- **Preview the changes first:** add `-WhatIf`.
+- **Try a different look:** change the values in `glass-settings.json` and run the script again.
+- **Undo:** copy the `settings.json.<date>.glass-backup` file back over `settings.json`. The script prints its full path.
+
+Comments in `settings.json` are not kept, except in the backup. The script is tested in Windows PowerShell 5.1.
+
+### By hand
+
 1. In Windows, turn on **Settings > Personalization > Colors > Transparency effects**.
 2. In Windows Terminal, press `Ctrl+Shift+,` to open `settings.json`. Its location is:
    `%LOCALAPPDATA%\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json`
