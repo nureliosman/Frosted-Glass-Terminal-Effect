@@ -26,10 +26,10 @@ The first three are under `profiles.defaults`, so they apply to every Terminal p
 In this folder, run:
 
 ```powershell
-.\Apply-TerminalGlass.ps1
+& ".\Apply Terminal Glass Effect.ps1"
 ```
 
-[`Apply-TerminalGlass.ps1`](Apply-TerminalGlass.ps1) finds Windows Terminal's `settings.json`, backs it up next to the original, and merges in the values from [`terminal settings.json`](terminal%20settings.json). Your profiles and key bindings are kept. It also turns on Windows transparency effects if they're off. Admin rights are not needed, and running it again is safe: if everything is already set, it changes nothing.
+[`Apply Terminal Glass Effect.ps1`](Apply%20Terminal%20Glass%20Effect.ps1) finds Windows Terminal's `settings.json`, backs it up next to the original, and merges in the values from [`terminal settings.json`](terminal%20settings.json). Your profiles and key bindings are kept. It also turns on Windows transparency effects if they're off. Admin rights are not needed, and running it again is safe: if everything is already set, it changes nothing.
 
 - **Preview the changes first:** add `-WhatIf`.
 - **Try a different look:** change the values in `terminal settings.json` and run the script again.

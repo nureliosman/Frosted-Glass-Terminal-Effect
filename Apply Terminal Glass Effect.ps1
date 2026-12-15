@@ -19,10 +19,10 @@
     The settings to apply. Default: terminal settings.json next to this script.
 
 .EXAMPLE
-    .\Apply-TerminalGlass.ps1
+    & ".\Apply Terminal Glass Effect.ps1"
 
 .EXAMPLE
-    .\Apply-TerminalGlass.ps1 -WhatIf
+    & ".\Apply Terminal Glass Effect.ps1" -WhatIf
     Shows what would change without changing anything.
 #>
 [CmdletBinding(SupportsShouldProcess)]
