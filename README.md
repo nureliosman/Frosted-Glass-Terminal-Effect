@@ -1,4 +1,4 @@
-# Windows Terminal Glass Effect
+# Frosted Glass Effect for Windows Terminal
 
 A frosted-glass look for Windows Terminal on Windows 11, using only built-in settings. No third-party tools are needed.
 
@@ -32,8 +32,14 @@ In this folder, run:
 [`Apply-Terminal-Glass-Effect.ps1`](Apply-Terminal-Glass-Effect.ps1) finds Windows Terminal's `settings.json`, backs it up next to the original, and merges in the values from [`terminal-settings.json`](terminal-settings.json). Your profiles and key bindings are kept. It also turns on Windows transparency effects if they're off. Admin rights are not needed, and running it again is safe: if everything is already set, it changes nothing.
 
 - **Preview the changes first:** add `-WhatIf`. It also works with `-Undo`.
-- **Try a different look:** change the values in `terminal-settings.json` and run the script again.
+- **Try a different look:** change the values in `terminal-settings.json` and run the script again. Use single values and `{ }` groups only. Lists in square brackets, such as `schemes`, are refused, because they would replace your own entries.
 - **Remove the effect:** add `-Undo`. See [Back to Terminal's defaults](#back-to-terminals-defaults).
+
+The script also handles these cases:
+
+- **Wrong capitals:** Terminal only reads a setting whose name has exactly the right capitals, so it ignores `Opacity` instead of `opacity`. The script replaces such a setting with the correctly spelled one.
+- **Older layout:** in older `settings.json` files, `profiles` is a plain list. The script moves that list to `profiles.list`, the layout Terminal uses now, so the defaults have somewhere to go. Terminal reads both layouts.
+- **More than one Terminal:** if both Terminal and Terminal Preview are installed and one file can't be changed, the script says why and still changes the other.
 
 Comments in `settings.json` are not kept, except in the backup. The script is tested in Windows PowerShell 5.1.
 
@@ -81,6 +87,7 @@ Comments in `settings.json` are not kept, except in the backup. The script is te
 This backs up `settings.json`, then removes the four glass settings from it, so Terminal uses its own defaults again: a solid background in the color scheme's normal color. Everything else is kept:
 
 - Your profiles, key bindings and other settings stay as they are. If a single profile has its own opacity, acrylic or background setting, the script tells you and leaves it alone.
+- A glass setting with the wrong capitals, such as `Opacity`, is kept, and the script tells you. Terminal ignores it anyway.
 - Windows transparency effects stay as they are, because other apps use them too. To turn them off, go to Settings > Personalization > Colors.
 
 `-Undo` goes back to Terminal's defaults, not to values you had before. If you had your own opacity or background color, copy the `settings.json.<date>.glass-backup` file from before you applied the effect back over `settings.json`. The script prints the full path each time it makes a backup.
