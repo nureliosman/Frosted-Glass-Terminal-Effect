@@ -96,7 +96,7 @@ This backs up `settings.json`, then removes the four glass settings from it, so 
 
 - This project is provided "as is", without warranty of any kind. Use it at your own risk.
 - The script changes your Windows Terminal `settings.json` and can turn on the Windows transparency setting for your user account. It backs up `settings.json` before changing it, but you are responsible for checking the changes and keeping your own backups. Use `-WhatIf` to preview them.
-- This is an independent project. It is not affiliated with, endorsed by or sponsored by Microsoft. Windows, Windows Terminal and PowerShell are trademarks of the Microsoft group of companies.
+- This script is not affiliated with, endorsed by or sponsored by Microsoft. Windows, Windows Terminal and PowerShell are trademarks of the Microsoft group of companies.
 
 ## License
 
